@@ -9,7 +9,7 @@ name: Build Android + Desktop wrappers (evaluation)
 # blocks every push. Modeled directly on
 # ARKlight-Ecosystem/Data_Viz_With_ARKlight_Alpha_Compiler's own
 # .github/workflows/native-wrappers.yml.
-on:
+"on":
   workflow_dispatch: {}
 
 jobs:
