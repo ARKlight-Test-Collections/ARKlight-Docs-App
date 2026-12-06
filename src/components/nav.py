@@ -17,6 +17,7 @@ def NavBar(active=None):
         Link("Home", href="/", class_name="active" if active == "home" else None),
         Link("Docs", href="/docs", class_name="active" if active == "docs" else None),
         Link("About", href="/about", class_name="active" if active == "about" else None),
+        Link("Settings", href="/settings", class_name="active" if active == "settings" else None),
         ThemeToggle(),
         class_name="nav",
         id="site-nav",
