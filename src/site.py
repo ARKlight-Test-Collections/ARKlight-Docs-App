@@ -49,6 +49,25 @@ site = Site(
 site.style_selector(":root", {"--ark-border": "#E4DFCB"}, allow_redefine=True)
 site.style_selector(".theme-dark", {"--ark-border": "#3A3626"}, allow_redefine=True)
 
+# Fix for the Markdown-authoring side (content/*.md, via
+# `# include <markdown.ARKlight>`): ARKlight's generic base stylesheet
+# styles a bare `<pre>` as a dark code block (`pre { background:
+# #1a1a2e; color: #e5e5f0 }`, with `pre code { color: inherit }`
+# carrying that light color onto the `<code>` inside it) -- meant for
+# a hand-written `Pre(...)` on a Python-authored page. The Markdown
+# pipeline's own `.ark-md-pre`/`.ark-md-code-block` classes
+# (arklight/backend/css/markdown_defaults.py) override that rule's
+# `background` to the light, theme-aware `--ark-code-bg` translucent
+# tint, but never override `color` -- so every fenced code block in
+# content/*.md inherits that leftover near-white `#e5e5f0`, rendering
+# as all but invisible text on the now-light background (confirmed by
+# sampling a built page's code-block pixels: text color came back as
+# literal `#e5e5f0`, not `--ark-text`). Pinning `color` here closes
+# that gap the same `allow_redefine=True` way `--ark-border` above
+# does; `--ark-code-bg`'s own fallback already keeps the background
+# readable against it in both themes.
+site.style_selector(".ark-md-pre", {"color": "var(--ark-text)"}, allow_redefine=True)
+
 # Settings' Theme page swatch preview (pages/settings_themes.py) --
 # kept as a plain, non-M3-prefixed pair of styles since it's a literal
 # color preview rather than a Material-role-driven surface.

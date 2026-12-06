@@ -33,13 +33,18 @@ jobs:
       # preamble (# include <markdown.ARKlight>) its content/*.md
       # pages rely on -- and android/desktop are alpha-only
       # subcommands too, not on PyPI's main-line `arklight` at all.
-      # See the repo's top-level README, "Building".
+      # See the repo's top-level README, "Building". Installed from
+      # the pinned commit in requirements-arklight-alpha.txt rather
+      # than a bare `git clone` of `main`, so this step installs the
+      # same compiler on every run instead of floating with whatever
+      # upstream happened to be the day CI runs -- see that file's own
+      # comment for why, and .github/dependabot.yml for how the pin
+      # gets bumped.
       - name: Install ARKlight-Alpha
         env:
           ARKLIGHT_ACCEPT_LICENSE: "1"
         run: |
-          git clone https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git /tmp/ARKlight-Alpha
-          pip install -e /tmp/ARKlight-Alpha
+          pip install -r requirements-arklight-alpha.txt
           python -c "import arklight; print('ARKlight', arklight.__version__)"
 
       - name: Build the site
@@ -116,6 +121,16 @@ jobs:
     needs: scaffold
     runs-on: ubuntu-latest
     steps:
+      # Checked out *before* downloading the artifact below:
+      # actions/checkout's default `clean: true` runs `git clean -ffdx`,
+      # which would delete the untracked desktop-project/ directory the
+      # download step creates if it ran first. This job only needed the
+      # repo for requirements-arklight-alpha.txt (to install the same
+      # pinned ARKlight-Alpha as the scaffold job); it never checked the
+      # repo out before.
+      - name: Checkout this repo (for requirements-arklight-alpha.txt)
+        uses: actions/checkout@v4
+
       - name: Download Desktop project
         uses: actions/download-artifact@v4
         with:
@@ -135,9 +150,7 @@ jobs:
       - name: Install ARKlight-Alpha
         env:
           ARKLIGHT_ACCEPT_LICENSE: "1"
-        run: |
-          git clone https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git /tmp/ARKlight-Alpha
-          pip install -e /tmp/ARKlight-Alpha
+        run: pip install -r requirements-arklight-alpha.txt
 
       - name: Build (make, via `arklight desktop build`)
         env:
@@ -147,7 +160,18 @@ jobs:
       # Same check as the scaffold's own generated smoke test: launch
       # under a headless Xvfb display, wait, confirm the process is
       # still alive (not a crash-on-launch), then kill it.
+      #
+      # The binary's name isn't the fixed "arklight-app" the Upload
+      # step below used to hardcode -- `arklight desktop scaffold`
+      # derives it from `desktop.app_name` in src/arklight.config.py
+      # ("ARKlight Docs" -> bin/arklight-docs here, per the generated
+      # Makefile's `BIN := ...`), so a rename of that config key
+      # silently changes it again. Resolving it here with `find` (as
+      # this step already did) and passing it on via $GITHUB_OUTPUT is
+      # what actually keeps the Upload step correct regardless of the
+      # name.
       - name: Smoke-test the binary (headless, Xvfb)
+        id: smoke_test
         run: |
           sudo apt-get install -y xvfb
           BIN="$(find desktop-project/bin -maxdepth 1 -type f | head -n 1)"
@@ -164,12 +188,11 @@ jobs:
           fi
           echo "$BIN still running after 5s (pid $APP_PID) -- OK"
           kill "$APP_PID"
-
-
+          echo "bin_path=$BIN" >> "$GITHUB_OUTPUT"
 
       - name: Upload desktop binary
         uses: actions/upload-artifact@v4
         with:
           name: desktop-linux-binary
-          path: desktop-project/bin/arklight-app
+          path: ${{ steps.smoke_test.outputs.bin_path }}
           if-no-files-found: error

@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # ARKlight-Alpha, pinned by commit in requirements-arklight-alpha.txt
+  # (see that file's own comment for why it's pinned at all). Watches
+  # for new commits on ARKlight-Ecosystem/ARKlight-Alpha's main branch
+  # -- it has no tagged releases -- and opens a PR bumping the pin,
+  # with the upstream diff attached, instead of that drift happening
+  # silently on whatever day someone next re-runs `pip install`.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "arklight-alpha"
+
+  # The actions used by .github/workflows/native-wrappers.yml
+  # (checkout, setup-python, setup-java, setup-gradle, up/download-
+  # artifact) -- kept current the same way as the compiler pin above.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"

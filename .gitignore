@@ -1,5 +1,8 @@
 *.patch
 *.txt
+!requirements-arklight-alpha.txt
 ARK/
 __pycache__/
 *.pyc
+src/android-project/
+src/desktop-project/

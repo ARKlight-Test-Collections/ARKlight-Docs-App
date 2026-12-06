@@ -1,0 +1,28 @@
+# Pins the ARKlight-Alpha compiler this project builds against.
+#
+# This project needs ARKlight-Alpha -- not PyPI's stable, main-pinned
+# `arklight` -- for two things: the Markdown-authoring preamble
+# (`# include <markdown.ARKlight>`) that src/content/*.md relies on,
+# and the `android`/`desktop` scaffold subcommands used by
+# .github/workflows/native-wrappers.yml (see src/README.md and
+# src/content/docs/foundational/cli-reference.md for why; both are
+# alpha-only, not on `main`).
+#
+# ARKlight-Ecosystem/ARKlight-Alpha has no tagged releases, so
+# "install the alpha" otherwise means an unpinned `git clone` of
+# whatever `main` happens to be on the day CI runs -- not reproducible,
+# and a build that passed yesterday can break today with no diff on
+# this side to point to. Pinning a commit here instead means:
+#   - every local/CI build installs the exact same compiler until this
+#     line is deliberately bumped
+#   - Dependabot (.github/dependabot.yml, pip ecosystem) can watch this
+#     file and open a PR -- with a diff of what changed upstream -- when
+#     ARKlight-Alpha's main branch moves, instead of that drift being
+#     silent
+#
+# To bump: pick a new commit from
+# https://github.com/ARKlight-Ecosystem/ARKlight-Alpha/commits/main,
+# replace the sha below, then re-run both `arklight build` and
+# `pytest` locally before committing -- the alpha compiler has no
+# stability guarantees between commits.
+arklight @ git+https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git@e9148b300c1dc9676ba84bf3cca49835b2036c25
