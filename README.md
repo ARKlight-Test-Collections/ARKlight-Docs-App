@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="srcassets/icon.svg" width="150" alt="Icon">
+<img src="src/assets/icon.svg" width="150" alt="Icon">
 
 <h1>ARKlight Docs Web App</h1>
 
