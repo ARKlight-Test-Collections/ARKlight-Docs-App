@@ -1,6 +1,6 @@
 <div align="center">
 
-<table width="100%" border="0" cellpadding="0" cellspacing="0">
+<table border="0" cellpadding="0" cellspacing="0">
 <tr>
 <td width="120" valign="middle" align="center">
 
