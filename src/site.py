@@ -6,7 +6,21 @@ from pages.about import about
 from pages.docs_browse import docs_browse
 from pages.docs_foundational import docs_foundational
 
-site = Site()
+# app_shell=True: puts hx-boost="true" on <body>, so same-origin
+# navigation goes through htmx's AJAX + DOM-swap instead of a full
+# document reload. The tab's JS context (and any persisted
+# State(persist=True, scope="global")) is never torn down between
+# pages. This stays entirely inside ARKlight's closed vocabulary --
+# no client router, no new JS written by us, no component tree that
+# survives navigation: see ARKlight-Alpha's
+# docs/Foundational/WHAT-ARKLIGHT-IS.md, Section 4 ("app_shell=True
+# makes navigation *feel* smoother; it does not make ARKlight's
+# output an SPA in the technical sense") and
+# docs/Implementation/APP-SHELL-ADDENDUM.md for exactly which parts
+# of htmx are vendored in already vs. still staged (view-transitions
+# and key-scoped reactive DOM diffing are PLANNED, not shipped at
+# this installed version, 0.70.6).
+site = Site(app_shell=True)
 
 
 # The real @site.page(...) decorators live here, not in pages/*.py --
