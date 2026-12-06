@@ -1,7 +1,6 @@
 # include <stdlib.ARKlight>
 
-from components.footer import footer
-from components.nav import NavBar
+from components.m3 import PageShell
 from components.theme_toggle import ThemeToggle
 
 
@@ -33,10 +32,19 @@ def settings():
     here) as reference swatches next to the one proven, already-
     shipped control -- the shared NavBar's toggle button -- instead of
     faking independently-selectable cards that don't actually select
-    anything."""
+    anything.
+
+    Stage 1 of the M3 rollout (docs/implementation/m3-rollout.md): on
+    the shared `PageShell` now instead of `NavBar()`/`footer()`. The
+    AppBar's own theme toggle and this page's row-level `ThemeToggle()`
+    both flip the same `.theme-dark` body class, so having both on
+    screen this stage is redundant but not broken -- Stage 4 is where
+    the settings rows themselves get re-skinned and that redundancy
+    gets resolved."""
     return Page(
-        Container(
-            NavBar(active="settings"),
+        PageShell(
+            "settings",
+            "Settings",
             Heading("Settings", level=1, class_name="page-title"),
 
             Text("Preferences", class_name="settings-section-label"),
@@ -87,8 +95,6 @@ def settings():
             ),
 
             Text("Built with ARKlight.", class_name="muted settings-footnote"),
-            footer(),
-            id="app-root",
         ),
         title="Settings \u2014 ARKlight Docs",
         description="Theme and preferences for ARKlight Docs.",

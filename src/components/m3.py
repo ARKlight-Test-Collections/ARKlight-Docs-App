@@ -3,8 +3,11 @@
 (feature/home/HomeScreen.kt) and its color scheme (core/design/AppTheme.kt).
 
 Everything is scoped under one wrapper class, `.md-app`, so these styles
-cannot reach pages that don't opt in -- only the Home screen uses them
-so far. Tokens are Material 3 *roles* (primary, on-primary-container,
+cannot reach pages that don't opt in. As of the Stage 1 rollout (see
+docs/implementation/m3-rollout.md) every Python-authored page opts in
+via `PageShell(...)`, not just Home -- the *shell* (AppBar + NavRail)
+is shared, even where a page's inner content hasn't been re-skinned to
+match yet. Tokens are Material 3 *roles* (primary, on-primary-container,
 surface-variant, ...) with arkster's exact hex values; dark mode reuses
 the site's existing `.theme-dark` body toggle, so the theme button in
 the top bar behaves exactly like the one on the other pages.
@@ -539,3 +542,28 @@ def Shelf(title, view_all_href, cards):
 
 def BrowseCard(label, href):
     return Link(label, href=href, class_name="md-browse")
+
+
+def PageShell(active, title, *content):
+    """The shared Material 3 app frame -- AppBar + NavRail -- wrapping
+    arbitrary page content. Stage 1 of the M3 rollout
+    (docs/implementation/m3-rollout.md) puts every Python-authored page
+    on this shell in place of the old `NavBar()`/`footer()` pair, so
+    the nav/top-bar chrome is consistent everywhere. It does NOT
+    re-skin what's passed in as `content` -- a page ported this stage
+    keeps its existing markup (`.card`, `.chip-row`, `.settings-*`,
+    ...) verbatim, which is why `title` currently shows up twice on
+    those pages (once in the AppBar, once as that page's own inner
+    `Heading(...)`) until a later stage removes the duplicate. See the
+    rollout doc for the per-page staging and why that's deliberate
+    rather than an oversight."""
+    return Container(
+        NavRail(active=active),
+        Container(
+            AppBar(title),
+            Container(*content, class_name="md-content"),
+            class_name="md-main",
+        ),
+        class_name="md-app",
+        id="app-root",
+    )

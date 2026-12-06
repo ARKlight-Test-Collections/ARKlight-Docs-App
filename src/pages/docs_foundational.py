@@ -1,7 +1,6 @@
 # include <stdlib.ARKlight>
 
-from components.footer import footer
-from components.nav import NavBar
+from components.m3 import PageShell
 
 PAGES = [
     ("What ARKlight Is", "/docs/foundational/what-arklight-is",
@@ -18,7 +17,12 @@ def docs_foundational():
     shape (see docs/foundational/ui-ux-mapping.md): a "Start here" CTA
     plus a list of the category's pages. Arc tabs are dropped: with one
     category live so far there is nothing to tab between yet (see
-    docs/proposal/roadmap.md for Implementation/Proposal)."""
+    docs/proposal/roadmap.md for Implementation/Proposal).
+
+    Stage 1 of the M3 rollout (docs/implementation/m3-rollout.md): on
+    the shared `PageShell` now instead of `NavBar()`/`footer()`; the
+    "Start here" CTA and card grid keep their existing markup until
+    Stage 3."""
     items = []
     for title, href, blurb in PAGES:
         items.append(
@@ -31,8 +35,9 @@ def docs_foundational():
         )
 
     return Page(
-        Container(
-            NavBar(active="docs"),
+        PageShell(
+            "docs",
+            "Foundational",
             Heading("Foundational"),
             Text(
                 "The core reading for how ARKlight works and why it's built this way.",
@@ -40,8 +45,6 @@ def docs_foundational():
             ),
             Link("Start here", href=PAGES[0][1], class_name="cta"),
             Container(*items, class_name="card-grid"),
-            footer(),
-            id="app-root",
         ),
         title="Foundational docs — ARKlight Docs",
         description="The core reading for how ARKlight works and why it's built this way.",

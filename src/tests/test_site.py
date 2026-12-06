@@ -42,10 +42,20 @@ def test_every_route_builds(built, output_file):
     assert (built / output_file).exists()
 
 
-def test_python_authored_page_has_the_nav_and_footer(built):
-    html = (built / "index.html").read_text(encoding="utf-8")
-    assert 'class="nav"' in html
-    assert "<footer" in html
+@pytest.mark.parametrize(
+    "output_file", ["index.html", "about.html", "docs.html", "docs/foundational.html"]
+)
+def test_python_authored_page_has_the_m3_shell(built, output_file):
+    # Stage 1 of the M3 rollout (docs/implementation/m3-rollout.md) put
+    # every Python-authored page on the shared PageShell (AppBar +
+    # NavRail), replacing the old NavBar()/footer() pair this test used
+    # to check for. There is no longer a page that renders the old
+    # `.nav`/`<footer>` markup to assert on.
+    html = (built / output_file).read_text(encoding="utf-8")
+    assert 'class="md-app"' in html
+    assert 'class="md-rail"' in html
+    assert 'class="md-topbar"' in html
+    assert "<footer" not in html
 
 
 def test_markdown_authored_pages_render_their_content(built):

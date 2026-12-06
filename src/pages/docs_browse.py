@@ -1,7 +1,6 @@
 # include <stdlib.ARKlight>
 
-from components.footer import footer
-from components.nav import NavBar
+from components.m3 import PageShell
 
 # One real category exists so far (Foundational, with 3 pages).
 # Implementation/Proposal are the route table's other named categories
@@ -27,7 +26,14 @@ def docs_browse():
     chip row. This is the one place real ARKlight reactive state
     (State + Show(Predicate.equals(...)) + Action.set(...)) is used
     rather than a plain class toggle, because "which cards are
-    visible" is a value more than one card needs to read."""
+    visible" is a value more than one card needs to read.
+
+    Stage 1 of the M3 rollout (docs/implementation/m3-rollout.md): on
+    the shared `PageShell` now instead of `NavBar()`/`footer()`. The
+    chip row and card grid are NOT yet re-skinned to Material 3 chips/
+    cards -- that's Stage 2, tracked in the rollout doc -- so
+    `test_docs_browse_page_has_category_chips` still looks for the
+    original `.chip-row` class on purpose."""
     chips = [
         Button(
             label,
@@ -54,13 +60,12 @@ def docs_browse():
 
     return Page(
         State("category", "all"),
-        Container(
-            NavBar(active="docs"),
+        PageShell(
+            "docs",
+            "Browse all docs",
             Heading("Browse all docs"),
             Container(*chips, class_name="chip-row"),
             Container(*cards, class_name="card-grid"),
-            footer(),
-            id="app-root",
         ),
         title="Browse docs — ARKlight Docs",
         description="Every ARKlight doc page, filterable by category.",
