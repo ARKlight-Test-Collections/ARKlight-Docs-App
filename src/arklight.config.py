@@ -42,19 +42,49 @@ CONFIG = {
     # },
 
     # `arklight android scaffold` app identity.
-    # "android": {
-    #     "app_name": "My App",
-    #     "package_id": "com.example.myapp",
-    #     "version_name": "1.0.0",
-    #     "version_code": 1,
-    #     "orientation": "portrait",
-    # },
+    # Status: built via this repo's own .github/workflows/
+    # native-wrappers.yml (workflow_dispatch, manual/evaluation only --
+    # not a push/PR gate; see the `desktop` block below for the rest of
+    # what that workflow does). Its `android` job assembles a debug APK
+    # with plain `gradle assembleDebug` -- no signing config, no
+    # debug.keystore caching between runs, so don't expect two CI runs
+    # to share a signature; fine for throwaway installs, not a stable
+    # identity. (Note: a standalone `arklight android scaffold` run
+    # outside CI also self-generates its own, separate android-project/
+    # .github/workflows/android-build.yml with an emulator smoke test --
+    # that file isn't what's running here; it never leaves the
+    # uploaded android-project artifact in this repo's setup.) No
+    # --release / signing secrets configured either, so this only ever
+    # produces a debug, sideload-only APK.
+    "android": {
+        "app_name": "ARKlight Docs",
+        "package_id": "com.arklight.docsapp",
+        "version_name": "1.0.0",
+        "version_code": 1,
+        "orientation": "portrait",
+    },
 
     # `arklight desktop scaffold` / `build` (Linux, GTK + WebKit).
-    # "desktop": {
-    #     "app_name": "My App",
-    #     "app_id": "com.example.myapp",
-    #     "width": 1024,
-    #     "height": 768,
-    # },
+    # Status: Linux-only target (`--target` has no other option yet).
+    # Scaffold has no title-derivation fallback the way `android` does --
+    # leaving this block commented builds an app hardcoded to "ARKlight
+    # App" / `com.arklight.app`, so it's set explicitly here instead.
+    # `desktop build` shells out to `make`. Built via CI, not just a
+    # local check: .github/workflows/native-wrappers.yml (workflow_
+    # dispatch, manual/evaluation only -- not a push/PR gate) scaffolds
+    # android-project + desktop-project from one `arklight build` output,
+    # then its `desktop` job installs libgtk-3-dev/libwebkit2gtk-4.1-dev,
+    # runs `arklight desktop build`, and smoke-tests the resulting binary
+    # headlessly under Xvfb (still alive 5s after launch) before
+    # uploading it as an artifact. That workflow's `android` job is the
+    # one that builds the debug APK referenced in the android block
+    # above, via plain `gradle assembleDebug` -- no signing config, no
+    # debug.keystore caching between runs, so don't expect two runs to
+    # share a signature.
+    "desktop": {
+        "app_name": "ARKlight Docs",
+        "app_id": "com.arklight.docsapp",
+        "width": 1024,
+        "height": 768,
+    },
 }
