@@ -1,4 +1,3 @@
-
 <div align="center">
 
 <h1>ARKlight Docs Web App</h1>
@@ -22,7 +21,7 @@ Nothing here is a fork of arkster's code — Kotlin/Compose and ARKlight's Pytho
 
 ## Status
 
-Scaffold stage: repo structure, design docs, and a working `site.py` skeleton demonstrating the mapping with a handful of real pages. Not yet the full ARKlight documentation set — see [`docs/proposal/roadmap.md`](docs/proposal/roadmap.md) for what's left.
+Scaffolded and building: `src/` now holds a working ARKlight-Alpha project (`markdown-production` template) — `site.py`, `pages/`, `components/`, `content/` (Markdown-authored `about.md` / `guide.md`), `assets/`, and `arklight.config.py`. `arklight build src/site.py -o ARK` succeeds and emits `index.html`, `about.html`, and `guide.html`, the latter two discovered straight from `content/*.md` via `# include <markdown.ARKlight>`. Still a skeleton, not the full ARKlight documentation set — see [`docs/proposal/roadmap.md`](docs/proposal/roadmap.md) for what's left.
 
 ## Repo layout
 
@@ -49,10 +48,25 @@ Don't confuse `docs/` (this project's own design notes, written for humans maint
 
 This targets ARKlight-Alpha specifically (not `main`), because the Markdown-authoring preamble (`# include <markdown.ARKlight>`) used for `content/` pages is alpha-only as of this writing. See [`docs/implementation/site-structure.md`](docs/implementation/site-structure.md) for why, and what breaks if you build this against `main` instead.
 
+**Standard path** — `pip install` the stable package, then let its own `--upgrade-alpha` flag set up an isolated ARKlight-Alpha checkout + venv next to your project, without touching that install. This is what this repo was scaffolded and built with, and is the path to default to:
+
 ```bash
+pip install arklight                           # stable main, needs Python >= 3.10
+arklight --upgrade-alpha                       # confirms, then creates ./ARKlight-Alpha + ./ARKlight-Alpha-venv
+source ARKlight-Alpha-venv/bin/activate        # swap in ARKlight-Alpha for this shell
+cd src
+ARKLIGHT_ACCEPT_LICENSE=1 arklight build site.py -o ARK --no-open
+```
+
+Once the alpha venv is activated, `arklight search --help` is worth a look: in an editable/source checkout like this one (unlike a plain wheel install) `arklight search --retrieve-doc` works, so `arklight search --retrieve-doc --foundational` (etc.) pulls real doc-tree content straight from the installed ARKlight-Alpha source — useful when writing this project's own `content/*.md` pages against something checkable rather than from memory.
+
+Manual alternative, only if you specifically want to manage the ARKlight-Alpha checkout yourself instead of letting `--upgrade-alpha` do it (same end state, more steps):
+
+```bash
+pip install arklight
 git clone https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git
 cd ARKlight-Alpha && pip install -e .
-cd ../arklight-docs
+cd ../src
 ARKLIGHT_ACCEPT_LICENSE=1 arklight build site.py -o ARK --no-open
 ```
 
