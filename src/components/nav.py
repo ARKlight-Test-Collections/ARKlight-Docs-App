@@ -19,4 +19,6 @@ def NavBar(active=None):
         Link("About", href="/about", class_name="active" if active == "about" else None),
         ThemeToggle(),
         class_name="nav",
+        id="site-nav",
+        shell_persistent=True,
     )
