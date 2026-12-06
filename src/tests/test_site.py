@@ -1,0 +1,64 @@
+"""Build smoke tests. Run with `pytest` (`pip install pytest` first).
+
+They build the real site into a temp directory, so a broken import, a
+misspelled component, a missing required prop, or a route collision
+between a Markdown file and `@site.page(...)` fails here in
+milliseconds instead of at deploy time. Add a Python-authored page to
+site.py, or a new content/*.md file -> add its output file to ROUTES.
+"""
+
+from pathlib import Path
+
+import pytest
+
+from arklight.compiler.pipeline import build
+
+SITE = Path(__file__).resolve().parent.parent / "site.py"
+
+# route -> the file `arklight build` writes for it. "/", "/about",
+# "/docs" and "/docs/foundational" are Python-authored (pages/*.py);
+# the three content/docs/foundational/*.md pages are Markdown-authored
+# -- all go through the same pipeline and end up in the same mapping.
+ROUTES = {
+    "/": "index.html",
+    "/about": "about.html",
+    "/docs": "docs.html",
+    "/docs/foundational": "docs/foundational.html",
+    "/docs/foundational/what-arklight-is": "docs/foundational/what-arklight-is.html",
+    "/docs/foundational/getting-started": "docs/foundational/getting-started.html",
+    "/docs/foundational/cli-reference": "docs/foundational/cli-reference.html",
+}
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    out_dir = tmp_path_factory.mktemp("ARK")
+    build(SITE, out_dir)
+    return out_dir
+
+
+@pytest.mark.parametrize("output_file", ROUTES.values())
+def test_every_route_builds(built, output_file):
+    assert (built / output_file).exists()
+
+
+def test_python_authored_page_has_the_nav_and_footer(built):
+    html = (built / "index.html").read_text(encoding="utf-8")
+    assert 'class="nav"' in html
+    assert "<footer" in html
+
+
+def test_markdown_authored_pages_render_their_content(built):
+    html = (built / "docs" / "foundational" / "what-arklight-is.html").read_text(
+        encoding="utf-8"
+    )
+    assert "What ARKlight Is" in html
+
+
+def test_docs_browse_page_has_category_chips(built):
+    html = (built / "docs.html").read_text(encoding="utf-8")
+    assert 'class="chip-row"' in html
+
+
+def test_assets_are_copied_into_the_build(built):
+    assert (built / "assets" / "icon.svg").exists()
