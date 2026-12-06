@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download Android project
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: android-project
           path: android-project
@@ -132,7 +132,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download Desktop project
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: desktop-project
           path: desktop-project
