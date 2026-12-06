@@ -150,15 +150,22 @@ jobs:
       - name: Smoke-test the binary (headless, Xvfb)
         run: |
           sudo apt-get install -y xvfb
-          xvfb-run -a desktop-project/bin/arklight-app &
+          BIN="$(find desktop-project/bin -maxdepth 1 -type f | head -n 1)"
+          if [ -z "$BIN" ]; then
+            echo "::error::No binary found under desktop-project/bin/"
+            exit 1
+          fi
+          xvfb-run -a "$BIN" &
           APP_PID=$!
           sleep 5
           if ! kill -0 "$APP_PID" 2>/dev/null; then
-            echo "::error::arklight-app exited within 5 seconds of launch"
+            echo "::error::$BIN exited within 5 seconds of launch"
             exit 1
           fi
-          echo "arklight-app still running after 5s (pid $APP_PID) -- OK"
+          echo "$BIN still running after 5s (pid $APP_PID) -- OK"
           kill "$APP_PID"
+
+
 
       - name: Upload desktop binary
         uses: actions/upload-artifact@v4
