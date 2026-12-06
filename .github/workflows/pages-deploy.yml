@@ -1,0 +1,65 @@
+name: Deploy to GitHub Pages
+
+# Builds the static site (plain HTML/CSS/JS, no Docker needed -- same
+# `arklight build` output native-wrappers.yml scaffolds from) and
+# publishes it with GitHub's own Pages actions. Runs on every push to
+# main and can also be triggered manually.
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; don't cancel one that's already
+# live-deploying.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Pinned commit -- see requirements-arklight-alpha.txt and
+      # .github/dependabot.yml, which bumps it.
+      - name: Install ARKlight-Alpha
+        env:
+          ARKLIGHT_ACCEPT_LICENSE: "1"
+        run: pip install -r requirements-arklight-alpha.txt
+
+      - name: Build the site
+        working-directory: src
+        env:
+          ARKLIGHT_ACCEPT_LICENSE: "1"
+        run: arklight build site.py -o ARK
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload build output
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: src/ARK
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
