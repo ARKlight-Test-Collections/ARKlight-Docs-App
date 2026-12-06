@@ -40,18 +40,20 @@ yet the full ARKlight documentation set — see
 ## Repo layout
 
 ```
-arklight-docs/
+ARKlight-Docs-App/
 ├── README.md                 - this file
 ├── docs/                     - this PROJECT's own design/process docs
 │   ├── foundational/         - what this is, UI/UX mapping, architecture
 │   ├── implementation/       - how the site is actually built
 │   └── proposal/             - roadmap / not-yet-done
-├── content/                  - the ARKlight documentation CONTENT (Markdown,
+├── src/
+│   └──content/                  - the ARKlight documentation CONTENT (Markdown,
 │                                alpha-only `# include <markdown.ARKlight>` pages)
-├── components/               - shared ARKlight components (nav, cards, theme)
-├── assets/                   - images/icons referenced by site.py
-├── site.py                   - the ARKlight entry file (routes + pages)
-└── arklight.config.py        - build config (see docs/implementation)
+│   └── components/               - shared ARKlight components (nav, cards, theme)
+│   └── assets/                   - images/icons referenced by site.py
+│   └── site.py                   - the ARKlight entry file (routes + pages)
+│   └── arklight.config.py        - build config (see docs/implementation)
+│   └── README.md
 ```
 
 Don't confuse `docs/` (this project's own design notes, written for
