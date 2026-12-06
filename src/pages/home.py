@@ -1,51 +1,68 @@
 # include <stdlib.ARKlight>
 
-from components.footer import footer
-from components.nav import NavBar
+from components.m3 import (
+    AppBar,
+    BrowseCard,
+    ContinueCard,
+    FeaturedCard,
+    NavRail,
+    SearchBar,
+    Shelf,
+)
 
 
 def home():
-    """/ landing page. Carries over arkster's Home screen shape (see
-    docs/foundational/ui-ux-mapping.md): a featured/spotlight card, a
-    "pick up where the docs leave off" row, and a browse-all CTA.
-    Real search and a genuine "recently updated" signal are left for
-    the roadmap (docs/proposal/roadmap.md) -- this is the minimum real
-    content that stands the shape up, not the full thing."""
+    """/ landing page -- a carbon copy of arkster's Home screen layout
+    (feature/home/HomeScreen.kt), Material 3, phone-first with a
+    navigation rail from 600px up:
+
+        top app bar (title + theme + settings)
+        search pill
+        Featured hero card
+        horizontal shelf of "continue" cards
+        Browse-all card
+
+    arkster's Trending / New Releases shelves are deliberately NOT
+    carried over: they rank novels by popularity/recency, and a docs
+    site has neither signal (see docs/foundational/ui-ux-mapping.md).
+    """
     return Page(
         Container(
-            NavBar(active="home"),
+            NavRail(active="home"),
             Container(
-                Heading("ARKlight Docs"),
-                Text(
-                    "A documentation site for ARKlight, built in ARKlight.",
-                    class_name="muted",
-                ),
-                class_name="hero",
-            ),
-            Container(
-                Heading("Start here", level=2),
+                AppBar("ARKlight Docs"),
                 Container(
-                    Heading("What ARKlight Is", level=3),
-                    Text("The project's own definition of itself, and why none of the familiar labels quite fit."),
-                    Link("Read it", href="/docs/foundational/what-arklight-is"),
-                    class_name="card",
+                    SearchBar("Search docs", "/docs"),
+                    FeaturedCard(
+                        "What ARKlight Is",
+                        "The project's own definition of itself, and why none "
+                        "of the familiar labels quite fit.",
+                        "/docs/foundational/what-arklight-is",
+                    ),
+                    Shelf(
+                        "Pick up where the docs leave off",
+                        "/docs/foundational",
+                        [
+                            ContinueCard(
+                                "Getting Started",
+                                "Foundational",
+                                "/docs/foundational/getting-started",
+                                "bolt",
+                            ),
+                            ContinueCard(
+                                "CLI Reference",
+                                "Foundational",
+                                "/docs/foundational/cli-reference",
+                                "terminal",
+                            ),
+                        ],
+                    ),
+                    BrowseCard("Browse All Docs", "/docs"),
+                    class_name="md-content",
                 ),
-                class_name="section",
+                class_name="md-main",
             ),
-            Container(
-                Heading("Pick up where the docs leave off", level=2),
-                Container(
-                    Link("Getting Started", href="/docs/foundational/getting-started"),
-                    Link("CLI Reference", href="/docs/foundational/cli-reference"),
-                    class_name="card-row",
-                ),
-                class_name="section",
-            ),
-            Container(
-                Link("Browse all docs", href="/docs", class_name="cta"),
-                class_name="section",
-            ),
-            footer(),
+            class_name="md-app",
             id="app-root",
         ),
         title="ARKlight Docs",

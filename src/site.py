@@ -6,6 +6,7 @@ from pages.about import about
 from pages.docs_browse import docs_browse
 from pages.docs_foundational import docs_foundational
 from pages.settings import settings
+from components.m3 import register_m3
 
 # app_shell=True: puts hx-boost="true" on <body>, so same-origin
 # navigation goes through htmx's AJAX + DOM-swap instead of a full
@@ -234,6 +235,11 @@ site.style("theme-swatch-light", {**_swatch_base, "background": "#FAF9F6"})
 site.style("theme-swatch-dark", {**_swatch_base, "background": "#100F0A"})
 
 site.style("settings-footnote", {"display": "block", "margin-top": "1.5rem", "font-size": "0.85rem"})
+
+
+# Material 3 styles for the Home screen (scoped to .md-app -- see
+# components/m3.py); other pages are unaffected.
+register_m3(site)
 
 
 # The real @site.page(...) decorators live here, not in pages/*.py --
