@@ -20,7 +20,7 @@
 
 A documentation website for ARKlight itself — built in ARKlight — whose UI/UX is a deliberate repurposing of the [`arkster`](https://github.com/rae-ark/arkster) Android reading app's frontend. ARKster organizes a folder of novels into a private, Royal-Road-style reading shelf; this project reuses the same shapes (a landing page with featured/continue/browse sections, a tabbed detail page, a persistent reading-preferences panel, a light/dark theme toggle) to organize ARKlight's own documentation instead.
 
-Nothing here is a fork of arkster's code — Kotlin/Compose and ARKlight's Python-to-static-HTML model are unrelated runtimes. What's reused is the design language and navigation structure: see [`docs/foundational/ui-ux-mapping.md`](docs/foundational/ui-ux-mapping.md) for the full screen-by-screen mapping and why each choice did or didn't carry over.
+Nothing here is a fork of arkster's code — Kotlin/Compose and ARKlight's Python-to-static-HTML model are unrelated runtimes. What's reused is the design language and navigation structure. Full rationale, scope, and non-goals live in [`docs/foundational/`](docs/foundational) — start at [`what-is-this.md`](docs/foundational/what-is-this.md) — rather than repeated here.
 
 <details>
 <summary><b>Screenshots</b></summary>
@@ -52,37 +52,18 @@ Nothing here is a fork of arkster's code — Kotlin/Compose and ARKlight's Pytho
   </tr>
 </table>
 
-Captured with Playwright against a real `arklight build` output, served locally — not mockups. Re-capture after any UI change (build `src/`, serve the `ARK/` output, screenshot each route) so these don't drift from the live site; see "Keeping this README honest" below.
+Captured with Playwright against a real `arklight build` output, served locally — not mockups. Re-capture after any UI change so these don't drift from the live site.
 
 </details>
 
-## Why this pairing
-
-- ARKster's UI is built around browsing a shelf of long-form things you come back to (novels, chapters, arcs) — structurally the same problem as browsing a documentation tree (topics, pages, sections).
-- ARKster already solved the exact navigation problems a docs site has: a landing page that surfaces what's new/important without dumping the whole tree, a filterable all-items browse view, a detail page with grouped sub-sections (arcs → doc categories), and a persistent "reading preferences" affordance that doesn't require leaving the content to use.
-- Repurposing a reading app's UI for a reading app (long technical docs) is a closer fit than, say, a dashboard or e-commerce template.
-
 ## Status
 
-Building, with real content: `src/` holds a working ARKlight-Alpha project — `site.py` (five routes: `/`, `/about`, `/docs`, `/docs/foundational`, `/settings`), `pages/` (`home`, `about`, `docs_browse`, `docs_foundational`, `settings`, all Python-authored), `components/` (`nav`, `footer`, `theme_toggle`, `markdown_style`), `content/docs/foundational/` (three Markdown-authored pages: What ARKlight Is, Getting Started, CLI Reference), `assets/`, and `arklight.config.py`. `ARKLIGHT_ACCEPT_LICENSE=1 arklight build site.py -o ARK --no-open` (from inside `src/`) succeeds and emits **8 HTML pages** — `index.html`, `about.html`, `docs.html`, `docs/foundational.html`, `settings.html`, and the three Markdown pages under `docs/foundational/`, discovered straight from `content/docs/foundational/*.md` via `# include <markdown.ARKlight>` — plus `styles.css`, `arklight.js`, `robots.txt`, `og-image.svg`, a build `sbom.txt`, and the icon/asset set, 22 files in total. `tests/test_site.py` (pytest) covers every route. Every component the site uses has been checked against the installed compiler's own schema with `arklight search`, not assumed from memory.
+Building, with real content: five routes (`/`, `/about`, `/docs`, `/docs/foundational`, `/settings`), three Markdown-authored Foundational doc pages, and a passing `tests/test_site.py`. Only the Foundational doc category has real content so far — see [`docs/proposal/roadmap.md`](docs/proposal/roadmap.md) for what's left and why, and [`docs/implementation/`](docs/implementation) for exactly what a build produces today.
 
 > [!NOTE]
-> A `/settings` route exists in `site.py` and builds today (see the screenshots above), even though [`docs/foundational/ui-ux-mapping.md`](docs/foundational/ui-ux-mapping.md) currently argues a dedicated settings page is unnecessary ceremony for a two-state theme toggle. That project doc hasn't caught up to the code yet — treat `site.py` and a real build as the source of truth over any one foundational doc if the two disagree, and see [`docs/implementation/m3-rollout.md`](docs/implementation/m3-rollout.md) for the settings page's own history.
+> `docs/foundational/ui-ux-mapping.md` currently argues against a dedicated settings page, but `/settings` exists in `site.py` and builds today (see the screenshots above). Code + a real build win over a stale foundational doc — see [`docs/implementation/m3-rollout.md`](docs/implementation/m3-rollout.md) for how that page came to exist anyway.
 
-Still not the full ARKlight documentation set — only the Foundational category has real pages so far; Implementation and Proposal are named in the IA but have no content yet. See [`docs/proposal/roadmap.md`](docs/proposal/roadmap.md) for what's left.
-
-## Keeping this README honest
-
-The numbers above (route count, page count, file list, screenshots) are read off a real build, not typed from memory, and they will drift the moment `site.py` changes. Before trusting this section — or re-generating it — re-run the build and look:
-
-```bash
-cd src
-source ARKlight-Alpha-venv/bin/activate      # or re-create it: arklight --upgrade-alpha
-ARKLIGHT_ACCEPT_LICENSE=1 arklight build site.py -o ARK --no-open
-find ARK -type f | sort                      # the actual current file/page list
-```
-
-Then serve `src/ARK/` (e.g. `python3 -m http.server`) and screenshot each route (Playwright, or any browser) to refresh `assets/screenshots/`. The "Build last verified" badge at the top of this file should get bumped to the date that was last done.
+Bump the "Build last verified" badge at the top of this file whenever you re-check the above.
 
 ## Repo layout
 
@@ -90,7 +71,7 @@ Then serve `src/ARK/` (e.g. `python3 -m http.server`) and screenshot each route 
 ARKlight-Docs-App/
 ├── README.md                 - this file
 ├── assets/screenshots/        - README screenshots, captured from a real build
-│                                (see "Keeping this README honest")
+│                                (re-capture after UI changes)
 ├── .github/workflows/
 │   └── native-wrappers.yml   - manual-dispatch: scaffold + build Android/Desktop
 │                                wrappers of the built site (evaluation only)
@@ -117,33 +98,21 @@ Don't confuse `docs/` (this project's own design notes, written for humans maint
 
 ## Building
 
-This targets ARKlight-Alpha specifically (not `main`), because the Markdown-authoring preamble (`# include <markdown.ARKlight>`) used for `content/` pages is alpha-only as of this writing. See [`docs/implementation/site-structure.md`](docs/implementation/site-structure.md) for why, and what breaks if you build this against `main` instead.
-
-**Standard path** — `pip install` the stable package, then let its own `--upgrade-alpha` flag set up an isolated ARKlight-Alpha checkout + venv next to your project, without touching that install. This is what this repo was scaffolded and built with, and is the path to default to:
+This targets ARKlight-**Alpha**, not `main` (why: [`docs/implementation/site-structure.md`](docs/implementation/site-structure.md)).
 
 ```bash
 pip install arklight                           # stable main, needs Python >= 3.10
-arklight --upgrade-alpha                       # confirms, then creates ./ARKlight-Alpha + ./ARKlight-Alpha-venv
-source ARKlight-Alpha-venv/bin/activate        # swap in ARKlight-Alpha for this shell
+arklight --upgrade-alpha                       # creates ./ARKlight-Alpha + ./ARKlight-Alpha-venv
+source ARKlight-Alpha-venv/bin/activate
 cd src
 ARKLIGHT_ACCEPT_LICENSE=1 arklight build site.py -o ARK --no-open
 ```
 
-Once the alpha venv is activated, `arklight search --help` is worth a look: in an editable/source checkout like this one (unlike a plain wheel install) `arklight search --retrieve-doc` works, so `arklight search --retrieve-doc --foundational` (etc.) pulls real doc-tree content straight from the installed ARKlight-Alpha source — useful when writing this project's own `content/*.md` pages against something checkable rather than from memory.
-
-Manual alternative, only if you specifically want to manage the ARKlight-Alpha checkout yourself instead of letting `--upgrade-alpha` do it (same end state, more steps):
-
-```bash
-pip install arklight
-git clone https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git
-cd ARKlight-Alpha && pip install -e .
-cd ../src
-ARKLIGHT_ACCEPT_LICENSE=1 arklight build site.py -o ARK --no-open
-```
+Manual alternative and `arklight search --retrieve-doc` tips: [`docs/implementation/site-structure.md`](docs/implementation/site-structure.md).
 
 ## Native wrappers (evaluation only)
 
-[`.github/workflows/native-wrappers.yml`](.github/workflows/native-wrappers.yml) is a manual-dispatch (`workflow_dispatch`, never runs on push) workflow that builds `src/site.py`, then runs `arklight android scaffold` and `arklight desktop scaffold` against the output and uploads a debug APK and a smoke-tested Linux desktop binary as artifacts. `android`/`desktop` are alpha-only subcommands (not on ARKlight's stable `main`), consistent with this whole project's ARKlight-Alpha dependency above. It's modeled directly on [`ARKlight-Ecosystem/Data_Viz_With_ARKlight_Alpha_Compiler`](https://github.com/ARKlight-Ecosystem/Data_Viz_With_ARKlight_Alpha_Compiler)'s own `native-wrappers.yml`, minus its chart-asset generation step (this project has none). It exists to produce something a human can download and look at, not as a merge gate.
+[`.github/workflows/native-wrappers.yml`](.github/workflows/native-wrappers.yml) is a manual-dispatch workflow that scaffolds Android/Desktop wrappers around the built site and uploads them as artifacts, for a human to look at — not a merge gate, and not documented further here; see the workflow file itself.
 
 ## Badge 
 
