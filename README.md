@@ -8,12 +8,26 @@
 ![Built With ARKlight](https://img.shields.io/badge/Built%20with-ARKlight-7B68EE?style=for-the-badge&logo=python&logoColor=white)
 ![Last verified](https://img.shields.io/badge/Build%20last%20verified-2026--12--06-4B95DE?style=flat)
 
+<p align="center">
+  <a href="https://github.com/ARKlight-Test-Collections/ARKlight-Docs-App/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/ARKlight-Test-Collections/ARKlight-Docs-App?color=64B5F6&style=flat&include_prereleases"></a>
+  <a href="https://github.com/ARKlight-Test-Collections/ARKlight-Docs-App/releases/"><img alt="Downloads" src="https://img.shields.io/github/downloads/ARKlight-Test-Collections/ARKlight-Docs-App/total.svg?color=4B95DE&style=flat"></a>
+</p>
+
+<p align="center">
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522ARKlightDocsApp%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252FARKlight-Test-Collections%252FARKlight-Docs-App%2522%252C%2522author%2522%253A%2522ARKlight-Test-Collections%2522%252C%2522name%2522%253A%2522ARKlight%2520Docs%2522%257D"><img src="https://github.com/Rae-ARK/ARKarium/blob/main/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+  <a href="https://github.com/ARKlight-Test-Collections/ARKlight-Docs-App/releases/"><img src="https://raw.githubusercontent.com/machiav3lli/oandbackupx/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="80"></a>
+</p>
+
 </div>
+
+> [!IMPORTANT]
+> Installation isn't available yet. The two badges above will report "no releases" / 0 downloads until v1 ships a tagged release with an attached APK — right now the Android/Desktop wrapper build (`.github/workflows/native-wrappers.yml`) is manual-dispatch-only and uploads to ephemeral GitHub Actions artifacts, not Release assets, so Obtainium has nothing to track yet. Before then, the only way to see this app is `arklight build` from [`src/`](src).
 
 <h4 align="center">
   <a href="docs">Docs</a> |
   <a href="src">Source + build steps</a> |
-  <a href="docs/proposal/roadmap.md">Roadmap</a>
+  <a href="docs/proposal/roadmap.md">Roadmap</a> |
+  <a href="src/assets/arklight-from-zero-to-mastery.epub">EPUB guide</a>
 </h4>
 
 A documentation website for ARKlight, built with ARKlight. Its UI/UX repurposes the [`arkster`](https://github.com/rae-ark/arkster) reading app's shelf/detail/preferences navigation for browsing docs instead of novels — full rationale in [`docs/foundational/`](docs/foundational).
