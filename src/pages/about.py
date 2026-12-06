@@ -2,6 +2,18 @@
 
 from components.m3 import PageShell
 
+# Shared with pages/settings_about.py -- Settings' own About destination
+# (docs/implementation/m3-rollout.md's Stage 4 Settings-index rework)
+# shows this exact copy rather than a reworded duplicate, since both
+# routes answer the same "what is this, where's the source" question.
+ABOUT_BODY = (
+    "ARKlight Docs is a documentation site for ARKlight, "
+    "built in ARKlight -- whose UI/UX repurposes the arkster "
+    "Android reading app's shelf/detail/preferences shape "
+    "for browsing docs instead of novels."
+)
+ABOUT_SOURCE = "Source: github.com/ARKlight-Test-Collections/ARKlight-Docs-App"
+
 
 def about():
     """/about -- kept from arkster's AboutRoute per
@@ -24,17 +36,8 @@ def about():
         PageShell(
             "about",
             "About",
-            Text(
-                "ARKlight Docs is a documentation site for ARKlight, "
-                "built in ARKlight -- whose UI/UX repurposes the arkster "
-                "Android reading app's shelf/detail/preferences shape "
-                "for browsing docs instead of novels.",
-                class_name="md-body",
-            ),
-            Text(
-                "Source: github.com/ARKlight-Test-Collections/ARKlight-Docs-App",
-                class_name="md-body-muted",
-            ),
+            Text(ABOUT_BODY, class_name="md-body"),
+            Text(ABOUT_SOURCE, class_name="md-body-muted"),
         ),
         title="About — ARKlight Docs",
         description="What this site is, and where its source lives.",

@@ -31,10 +31,18 @@ Rough priority order, not commitments.
   before this project needs to scale past a handful of Markdown pages,
   or whether it's worth building a thin Python wrapper per Markdown
   page sooner to force the shared layout now.
-- Privacy Policy / Terms page: dropped at scaffold stage (see
-  `docs/foundational/architecture.md`) since this is a fully static,
-  no-collection site — revisit only if that ever stops being true
-  (e.g. a real search backend, analytics).
+
+**Resolved:** Privacy Policy / Terms page — previously dropped at
+scaffold stage (`docs/foundational/architecture.md`) on the reasoning
+that a fully static, no-collection site doesn't need either. Both
+exist now, as `/settings/privacy` and `/settings/terms`, once Settings
+was reshaped into a real index with somewhere to route them from (see
+`docs/implementation/m3-rollout.md`'s Stage 4 note) — rather than
+invent legal boilerplate, Privacy states the real,
+checked-against-the-code facts and Terms restates this repo's own
+MIT/ARKlight-GPLv3 licensing split. Revisit only if the "no
+collection" premise itself stops being true (e.g. a real search
+backend, analytics).
 
 ## Explicitly not planned
 

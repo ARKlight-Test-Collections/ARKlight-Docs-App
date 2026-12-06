@@ -1,2 +1,5 @@
 *.patch
 *.txt
+ARK/
+__pycache__/
+*.pyc

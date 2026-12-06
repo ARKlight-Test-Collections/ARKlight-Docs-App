@@ -67,24 +67,74 @@ of the chips/cards changes, not the filtering mechanism.
 `test_docs_browse_page_has_category_chips` gets updated alongside the
 markup change, in the same patch that makes it, not before.
 
-## Stage 4 — `/settings`
+## Stage 4 — `/settings` (shipped, reshaped beyond original scope)
 
-Re-skin the settings rows as Material 3 list items (`md-icon-btn`-style
-leading icons instead of the current letter-in-a-circle placeholders,
-real elevation on `.settings-card`), and resolve the double
-theme-toggle noted in Stage 1 by deciding which one is authoritative
-(most likely: keep the row-level control, since it carries the
-"Light or dark" label context the bare AppBar icon doesn't, and drop
-the AppBar's).
+Re-skinned the settings rows as Material 3 list items — real leading
+icons (`components/m3.py`'s `.md-ic-*` mask system) instead of the old
+letter-in-a-circle placeholders (`Text("T")`/`Text("A")`/`Text("S")`),
+a trailing chevron, real elevation (`.md-settings-card`) — via the new
+`SettingsRow(icon, title, subtitle, href)` component.
 
-## Stage 5 — Cleanup
+This stage was originally scoped as "re-skin the existing rows in
+place." It ended up going further: **Settings is now an index of
+destinations** (Theme, Privacy, Terms & Conditions, About), not a
+single page mixing an inline theme control with inline About rows —
+see `pages/settings.py`, `pages/settings_themes.py`,
+`pages/settings_privacy.py`, `pages/settings_terms.py`, and
+`pages/settings_about.py`. This also reverses two earlier scaffold
+decisions that are now out of date:
 
-Once every page is on `PageShell`, `components/nav.py` and
-`components/footer.py` have no remaining callers — delete them rather
-than leave dead code. Likewise `site.py`'s pre-M3 tokens that Home no
-longer reads (`eyebrow`, `hero-card`, `shelf-card`, `cta-card`,
-`search-link`, `row-header`, `view-all`) can be removed once Stage 2/3
-confirm no other page still depends on them.
+- **The Theme destination is back.** `docs/foundational/
+  ui-ux-mapping.md`'s "Settings → Theme screen" row previously
+  collapsed Theme into a bare nav toggle because a two-state switch
+  didn't justify a whole page on its own. That reasoning held only
+  while Settings had nothing else to route to; now that Settings is a
+  real index with Privacy/Terms/About as siblings, a dedicated
+  `/settings/themes` page is consistent with the rest of the index
+  rather than a special case. The control itself (`ThemeToggle()`,
+  the swatch-preview pair) didn't change — only where it lives.
+- **Privacy and Terms & Conditions exist again.**
+  `docs/foundational/architecture.md`'s route table and
+  `docs/proposal/roadmap.md`'s "Open questions" both dropped these at
+  the original scaffold stage as unnecessary for a fully static,
+  no-collection site. That premise hasn't changed — there's still no
+  server, no accounts, no `Provider` integration — so rather than ship
+  placeholder legal boilerplate, `pages/settings_privacy.py` states
+  the real, checked-against-the-code facts (no `State(persist=True)`
+  anywhere in this project, no third-party scripts/fonts), and
+  `pages/settings_terms.py` just restates this repo's own MIT
+  licensing (and ARKlight's separate GPLv3 terms) rather than
+  inventing new terms.
+- **The double theme-toggle Stage 1 flagged is resolved**, per the
+  "most likely" guess this stage originally made: `AppBar` (components/
+  m3.py) no longer renders a theme-toggle icon at all — the one real,
+  live control lives only on `/settings/themes`, reached from the
+  Settings icon like any other destination.
+- **About has two entry points on purpose.** `/settings/about` shows
+  the exact same copy as the top-level `/about` (imported from
+  `pages.about`, not re-typed) rather than being collapsed into one
+  route — arkster itself exposes "about" info from more than one
+  place (a dedicated screen, plus Settings → About), and this mirrors
+  that.
+
+## Stage 5 — Cleanup (shipped)
+
+`components/nav.py` and `components/footer.py` had no remaining
+callers once every page was confirmed on `PageShell` (grep-checked,
+not assumed) — deleted rather than left as dead code. `site.py`'s
+pre-M3 tokens Home no longer read (`eyebrow`, `hero-card`,
+`shelf-card`, `cta-card`, `search-link`, `row-header`, `view-all`) and
+the old flat `settings-*` row/card/icon tokens Stage 4 replaced were
+removed the same way, along with the `.card`/`.page-title` utility
+classes and most of the `--ark-*` custom-property block — all
+confirmed to have zero remaining callers by grep before deletion.
+`--ark-border` is the one variable kept: the Theme page's swatch
+preview (`pages/settings_themes.py`) still reads it, and it also
+turned out to be one of ARKlight's own *built-in* default-stylesheet
+tokens (confirmed in the built `ARK/styles.css`), not something this
+project invented standalone — removing it would have also changed the
+border color on anything still rendered by ARKlight's default rules
+(e.g. Markdown-authored pages' built-in blockquote/card borders).
 
 ## Why staged instead of all at once
 

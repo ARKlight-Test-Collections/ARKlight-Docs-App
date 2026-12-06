@@ -15,9 +15,10 @@ How arkster's navigation graph (`core/navigation/Routes.kt` +
 | `ChapterLoadErrorRoute` | *(dropped)* | Exists in arkster because a chapter's backing file can fail to read at request time (moved/deleted SAF folder). A static site's content is resolved at build time — a missing page is a build failure (`arklight build` halts on an unresolved link), not a runtime state to render a fallback screen for. |
 | `ChapterEditorRoute` | *(dropped)* | No editable content — see `ui-ux-mapping.md`. |
 | `AuthorRoute` | *(dropped)* | No author-browsing model — see `ui-ux-mapping.md`. |
-| `SettingsRoute` / `ThemeSettingsRoute` | *(dropped, collapsed into the nav toggle)* | See `ui-ux-mapping.md`'s Theme row. |
-| `AboutRoute` | `/about` | Kept — same "what is this, who made it, where's the source" role. |
-| `PrivacyPolicyRoute` / `TermsAndConditionsRoute` | *(dropped for the scaffold stage)* | A no-accounts/no-collection static site arguably doesn't need either; revisit in `docs/proposal/roadmap.md` if that changes. |
+| `SettingsRoute` | `/settings` | Originally dropped, collapsed into a bare nav toggle — restored as a real Material 3 index page once Settings had more than one destination to route to (Theme, Privacy, Terms, About). See `docs/implementation/m3-rollout.md`'s Stage 4 note and `ui-ux-mapping.md`'s updated Settings rows. |
+| `ThemeSettingsRoute` | `/settings/themes` | Same restoration as `SettingsRoute` above — the swatch-preview + toggle control itself is unchanged from the earlier nav-toggle version, only its own page is new. |
+| `AboutRoute` | `/about` (and `/settings/about`, same copy) | Kept — same "what is this, who made it, where's the source" role, now reachable from two places (NavRail and Settings), matching arkster's own habit of exposing "about" info from more than one entry point. |
+| `PrivacyPolicyRoute` / `TermsAndConditionsRoute` | `/settings/privacy` / `/settings/terms` | Previously dropped for the scaffold stage ("a no-accounts/no-collection static site arguably doesn't need either" — still true) but restored once Settings became a real index: rather than legal boilerplate, these state the real, checked-against-the-code facts about what this static site does and doesn't do. See `docs/proposal/roadmap.md`, now updated to match. |
 
 ## State model
 

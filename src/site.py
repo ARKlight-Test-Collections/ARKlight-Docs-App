@@ -6,6 +6,10 @@ from pages.about import about
 from pages.docs_browse import docs_browse
 from pages.docs_foundational import docs_foundational
 from pages.settings import settings
+from pages.settings_themes import settings_themes
+from pages.settings_privacy import settings_privacy
+from pages.settings_terms import settings_terms
+from pages.settings_about import settings_about
 from components.m3 import register_m3
 
 # app_shell=True: puts hx-boost="true" on <body>, so same-origin
@@ -30,199 +34,27 @@ site = Site(
 )
 
 # ---------------------------------------------------------------------
-# Design tokens, translated from arkster's core/design/AppTheme.kt --
-# see docs/foundational/design-system.md for the full token table and
-# where each hex value comes from. ARKlight's own default stylesheet
-# already exposes every one of these names as an inherited CSS custom
-# property (arklight/backend/css, confirmed by reading the built
-# ARK/styles.css this project's own build produces), so overriding them
-# once here reaches every built-in utility class (.card, .nav, .cta,
-# .chip, buttons, links, ...) without having to re-style each one by
-# hand -- and the same handful of overrides repeated inside a
-# `.theme-dark` scope is the whole dark-mode story, since every
-# built-in rule already reads from these variables rather than a
-# literal color.
+# `--ark-border`, translated from arkster's core/design/AppTheme.kt --
+# see docs/foundational/design-system.md. Stage 5 of the M3 rollout
+# (docs/implementation/m3-rollout.md) trimmed this block down to the
+# one variable still read anywhere (the Theme page's swatch-preview
+# border below) once every Python page's own markup moved onto the
+# `--md-*` tokens in components/m3.py instead -- `--ark-text`,
+# `--ark-muted`, `--ark-accent`, `--ark-accent-hover`,
+# `--ark-surface-card`, `--ark-brand-container`, `--ark-bg`, and
+# `--ark-button-text`, plus the `.card`/`.page-title` utility classes
+# that read some of them, were confirmed dead by grep and removed
+# rather than left to rot.
 # ---------------------------------------------------------------------
-site.style_selector(
-    ":root",
-    {
-        "--ark-text": "#201C12",
-        "--ark-muted": "#6B6350",
-        "--ark-accent": "#71601B",
-        "--ark-accent-hover": "#5C4E16",
-        "--ark-border": "#E4DFCB",
-        "--ark-surface-card": "#FFFFFF",
-        "--ark-brand-container": "#F7E9A9",
-    },
-    allow_redefine=True,
-)
+site.style_selector(":root", {"--ark-border": "#E4DFCB"}, allow_redefine=True)
+site.style_selector(".theme-dark", {"--ark-border": "#3A3626"}, allow_redefine=True)
 
-site.style_selector(
-    ".theme-dark",
-    {
-        "--ark-bg": "#100F0A",
-        "--ark-text": "#ECE8DA",
-        "--ark-muted": "#9A927A",
-        "--ark-accent": "#D6CC9C",
-        "--ark-accent-hover": "#C5BB85",
-        "--ark-border": "#3A3626",
-        "--ark-surface-card": "#1B1A14",
-        "--ark-brand-container": "#605526",
-        "--ark-button-text": "#241F10",
-    },
-    allow_redefine=True,
-)
-
-# ARKlight's own .card is border-only (no fill) -- arkster's `surface`
-# role needs a real background, since cards sit on top of the page's
-# own `background` tone rather than blending into it.
-site.style(
-    "card",
-    {
-        "border": "1px solid var(--ark-border)",
-        "border-radius": "12px",
-        "padding": "1.25rem 1.5rem",
-        "margin": "1em 0",
-        "background": "var(--ark-surface-card)",
-    },
-    allow_redefine=True,
-)
-
-# A small heading used in place of a full display-size <h1> on every
-# page -- arkster's screens never show a giant marketing headline,
-# just a TopAppBar title. This is that title's static-site equivalent.
-site.style("page-title", {"font-size": "1.25rem", "margin": "0 0 1rem"})
-
-# Home page: hero / "Continue"-row / "Recently updated"-row / CTA --
-# see pages/home.py and docs/foundational/ui-ux-mapping.md.
-site.style(
-    "eyebrow",
-    {
-        "display": "block",
-        "font-size": "0.75rem",
-        "font-weight": "700",
-        "letter-spacing": "0.08em",
-        "text-transform": "uppercase",
-        "color": "var(--ark-accent)",
-        "margin-bottom": "0.4rem",
-    },
-)
-
-site.style(
-    "hero-card",
-    {
-        "background": "linear-gradient(160deg, var(--ark-brand-container), var(--ark-surface-card) 70%)",
-        "border-radius": "16px",
-        "padding": "2rem",
-        "margin": "1em 0",
-    },
-)
-
-site.style("shelf-card", {"width": "15rem", "flex": "0 0 auto"})
-
-site.style(
-    "row-header",
-    {
-        "display": "flex",
-        "align-items": "baseline",
-        "justify-content": "space-between",
-        "gap": "1rem",
-    },
-)
-
-site.style("view-all", {"font-size": "0.85rem", "font-weight": "600"})
-
-site.style(
-    "cta-card",
-    {
-        "background": "var(--ark-brand-container)",
-        "border": "none",
-        "border-radius": "16px",
-        "padding": "2rem",
-        "text-align": "center",
-        "margin": "1em 0",
-    },
-)
-
-site.style(
-    "search-link",
-    {
-        "display": "block",
-        "border": "1px solid var(--ark-border)",
-        "border-radius": "999px",
-        "padding": "0.7em 1.2em",
-        "color": "var(--ark-muted)",
-        "background": "var(--ark-surface-card)",
-        "font-weight": "500",
-        "margin": "0 0 1.5rem",
-    },
-)
-
-site.style_selector(
-    ".search-link:hover",
-    {
-        "color": "var(--ark-text)",
-        "border-color": "var(--ark-accent)",
-        "text-decoration": "none",
-    },
-)
-
-# Settings page -- see pages/settings.py and arkster's
-# feature/settings/SettingsScreen.kt + ThemeSettingsScreen.kt.
-site.style(
-    "settings-section-label",
-    {
-        "display": "block",
-        "font-size": "0.78rem",
-        "font-weight": "700",
-        "letter-spacing": "0.08em",
-        "text-transform": "uppercase",
-        "color": "var(--ark-accent)",
-        "margin": "1.5rem 0 0.6rem",
-    },
-)
-
-site.style(
-    "settings-card",
-    {
-        "border": "1px solid var(--ark-border)",
-        "border-radius": "12px",
-        "background": "var(--ark-surface-card)",
-        "padding": "0.25rem 1rem",
-    },
-)
-
-_settings_row_base = {
-    "display": "flex",
-    "align-items": "center",
-    "gap": "0.9rem",
-    "padding": "0.9rem 0",
-}
-
-site.style("settings-row", {**_settings_row_base, "border-bottom": "1px solid var(--ark-border)"})
-site.style("settings-row-last", _settings_row_base)
-
-site.style(
-    "settings-icon",
-    {
-        "display": "flex",
-        "align-items": "center",
-        "justify-content": "center",
-        "width": "2.4rem",
-        "height": "2.4rem",
-        "border-radius": "999px",
-        "background": "var(--ark-brand-container)",
-        "flex": "0 0 auto",
-        "font-weight": "700",
-    },
-)
-
-site.style("settings-row-text", {"flex": "1 1 auto", "min-width": "0"})
-site.style("settings-row-title", {"font-weight": "600", "font-size": "1rem"})
-
+# Settings' Theme page swatch preview (pages/settings_themes.py) --
+# kept as a plain, non-M3-prefixed pair of styles since it's a literal
+# color preview rather than a Material-role-driven surface.
 site.style(
     "theme-swatch-pair",
-    {"display": "flex", "gap": "0.5rem", "margin": "0 0.75rem", "flex": "0 0 auto"},
+    {"display": "flex", "gap": "0.5rem", "flex": "0 0 auto"},
 )
 
 _swatch_base = {
@@ -234,11 +66,14 @@ _swatch_base = {
 site.style("theme-swatch-light", {**_swatch_base, "background": "#FAF9F6"})
 site.style("theme-swatch-dark", {**_swatch_base, "background": "#100F0A"})
 
-site.style("settings-footnote", {"display": "block", "margin-top": "1.5rem", "font-size": "0.85rem"})
 
-
-# Material 3 styles for the Home screen (scoped to .md-app -- see
-# components/m3.py); other pages are unaffected.
+# Material 3 styles for every Python-authored page (scoped to .md-app
+# -- see components/m3.py). Stage 5 of the M3 rollout
+# (docs/implementation/m3-rollout.md) removed this file's own
+# pre-M3 tokens (`eyebrow`, `hero-card`, `shelf-card`, `cta-card`,
+# `search-link`, `row-header`, `view-all`, and the old flat
+# `settings-*` row/card/icon tokens) once grepping the page modules
+# confirmed none of them had a caller left.
 register_m3(site)
 
 
@@ -275,3 +110,23 @@ def docs_foundational_page():
 @site.page("/settings")
 def settings_page():
     return settings()
+
+
+@site.page("/settings/themes")
+def settings_themes_page():
+    return settings_themes()
+
+
+@site.page("/settings/privacy")
+def settings_privacy_page():
+    return settings_privacy()
+
+
+@site.page("/settings/terms")
+def settings_terms_page():
+    return settings_terms()
+
+
+@site.page("/settings/about")
+def settings_about_page():
+    return settings_about()

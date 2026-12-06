@@ -50,7 +50,10 @@ DARK = {
 EL1 = "0 1px 2px rgba(0,0,0,0.30), 0 1px 3px 1px rgba(0,0,0,0.15)"
 EL2 = "0 1px 2px rgba(0,0,0,0.30), 0 2px 6px 2px rgba(0,0,0,0.15)"
 
-ICONS = ["search", "settings", "contrast", "home", "docs", "info", "bolt", "terminal"]
+ICONS = [
+    "search", "settings", "contrast", "home", "docs", "info", "bolt",
+    "terminal", "shield", "description", "chevron-right",
+]
 
 _FLEX_CENTER = {"display": "flex", "align-items": "center", "justify-content": "center"}
 
@@ -483,6 +486,90 @@ def register_m3(site):
         },
     )
 
+    # ---- Settings index + sub-pages (Stage 4) -------------------------------
+    # Replaces the old plain `.settings-*` markup (letter-in-a-circle
+    # placeholder icons, no trailing affordance) with real Material 3
+    # list items -- see `SettingsRow` below and
+    # docs/implementation/m3-rollout.md's Stage 4 entry.
+    site.style(
+        "md-settings-section-label",
+        {
+            "display": "block",
+            "margin": "4px 0 0",
+            "font-size": "11px",
+            "line-height": "16px",
+            "font-weight": "700",
+            "letter-spacing": "0.5px",
+            "text-transform": "uppercase",
+            "color": "var(--md-primary)",
+        },
+    )
+    site.style(
+        "md-settings-card",
+        {
+            "box-sizing": "border-box",
+            "padding": "0 16px",
+            "border-radius": "12px",
+            "background": "var(--md-surface-variant)",
+            "box-shadow": EL1,
+        },
+    )
+    site.style(
+        "md-settings-row",
+        {
+            "position": "relative",
+            "display": "flex",
+            "align-items": "center",
+            "gap": "16px",
+            "padding": "14px 0",
+        },
+    )
+    # a divider between consecutive rows sharing one card, without a
+    # last-row flag to thread through every call site
+    site.style_selector(
+        ".md-settings-row + .md-settings-row",
+        {"border-top": "1px solid var(--md-outline-variant)"},
+    )
+    site.style(
+        "md-settings-icon",
+        {
+            **_FLEX_CENTER,
+            "flex": "0 0 auto",
+            "width": "24px",
+            "height": "24px",
+            "color": "var(--md-on-surface-variant)",
+        },
+    )
+    site.style("md-settings-text", {"flex": "1 1 auto", "min-width": "0"})
+    site.style(
+        "md-settings-title",
+        {
+            "display": "block",
+            "margin": "0",
+            "font-size": "16px",
+            "line-height": "22px",
+            "font-weight": "500",
+            "color": "var(--md-on-surface)",
+            "text-decoration": "none",
+        },
+    )
+    site.style(
+        "md-settings-chevron",
+        {"flex": "0 0 auto", "width": "20px", "height": "20px", "color": "var(--md-on-surface-variant)"},
+    )
+    # the Theme page's own control row -- same shape as a settings row,
+    # but no href/chevron since it's a live control, not a destination
+    site.style(
+        "md-settings-control-row",
+        {
+            "display": "flex",
+            "align-items": "center",
+            "gap": "16px",
+            "padding": "16px",
+        },
+    )
+    site.style("md-settings-footnote", {"display": "block", "margin-top": "4px"})
+
     # ---- navigation rail (medium + expanded only) ---------------------------------
     site.style(
         "md-rail",
@@ -552,10 +639,20 @@ def IconButton(label, icon, href=None, toggle_theme=False):
 
 
 def AppBar(title):
-    """arkster's TopAppBar: title + action icons (theme, settings)."""
+    """arkster's TopAppBar: title + a Settings action icon.
+
+    Stage 4 of the M3 rollout (docs/implementation/m3-rollout.md)
+    resolves the double theme-toggle Stage 1 flagged (this bar's own
+    icon button *and* the Settings page's row both flipped the same
+    `.theme-dark` class): the AppBar's toggle icon is gone, and the
+    one real control now lives on its own `/settings/themes` page,
+    reached through the Settings icon below like any other Settings
+    destination. See `docs/foundational/ui-ux-mapping.md`'s updated
+    "Settings -> Theme screen" entry for why a dedicated page makes
+    sense again now that Settings itself has sub-pages to route
+    between."""
     return Container(
         Heading(title, level=1, class_name="md-title"),
-        IconButton("Toggle theme", "contrast", toggle_theme=True),
         IconButton("Settings", "settings", href="/settings"),
         class_name="md-topbar",
     )
@@ -654,6 +751,28 @@ def DocCard(title, blurb, href, badge=None):
     if badge:
         children.append(Text(badge, class_name="md-badge"))
     return Container(*children, class_name="md-doc-card")
+
+
+def SettingsRow(icon, title, subtitle, href):
+    """Material 3 list-item row for the Settings index (Stage 4 of the
+    M3 rollout, docs/implementation/m3-rollout.md): a real leading icon
+    (this file's existing `.md-ic-*` mask system) in place of the old
+    letter-in-a-circle placeholder, the whole row one click target via
+    `.md-stretch`, and a trailing chevron so the row reads as "goes
+    somewhere" rather than a dead-end label. Stack two or more inside
+    one `Container(..., class_name="md-settings-card")` for an
+    automatic divider between them (see `.md-settings-row +
+    .md-settings-row` above) -- no `is_last`-style flag needed."""
+    return Container(
+        Container(class_name=f"md-settings-icon md-ic md-ic-{icon}"),
+        Container(
+            Link(title, href=href, class_name="md-settings-title md-stretch"),
+            Text(subtitle, class_name="md-body-muted"),
+            class_name="md-settings-text",
+        ),
+        Container(class_name="md-settings-chevron md-ic md-ic-chevron-right"),
+        class_name="md-settings-row",
+    )
 
 
 def PageShell(active, title, *content):
