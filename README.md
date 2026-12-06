@@ -21,24 +21,32 @@ Nothing here is a fork of arkster's code — Kotlin/Compose and ARKlight's Pytho
 
 ## Status
 
-Scaffolded and building: `src/` now holds a working ARKlight-Alpha project (`markdown-production` template) — `site.py`, `pages/`, `components/`, `content/` (Markdown-authored `about.md` / `guide.md`), `assets/`, and `arklight.config.py`. `arklight build src/site.py -o ARK` succeeds and emits `index.html`, `about.html`, and `guide.html`, the latter two discovered straight from `content/*.md` via `# include <markdown.ARKlight>`. Still a skeleton, not the full ARKlight documentation set — see [`docs/proposal/roadmap.md`](docs/proposal/roadmap.md) for what's left.
+Building, with real content: `src/` holds a working ARKlight-Alpha project — `site.py`, `pages/` (`home`, `about`, `docs_browse`, `docs_foundational`, all Python-authored), `components/` (`nav`, `footer`, `theme_toggle`, `markdown_style`), `content/docs/foundational/` (three Markdown-authored pages: What ARKlight Is, Getting Started, CLI Reference), `assets/`, and `arklight.config.py`. `arklight build site.py -o ARK` (from inside `src/`) succeeds and emits 7 pages: `index.html`, `about.html`, `docs.html`, `docs/foundational.html`, and the three Markdown pages under `docs/foundational/`, discovered straight from `content/docs/foundational/*.md` via `# include <markdown.ARKlight>`. `tests/test_site.py` (pytest) covers every route. Every component the site uses has been checked against the installed compiler's own schema with `arklight search`, not assumed from memory. Still not the full ARKlight documentation set — only the Foundational category has real pages so far; Implementation and Proposal are named in the IA but have no content yet. See [`docs/proposal/roadmap.md`](docs/proposal/roadmap.md) for what's left.
 
 ## Repo layout
 
 ```text
 ARKlight-Docs-App/
 ├── README.md                 - this file
+├── .github/workflows/
+│   └── native-wrappers.yml   - manual-dispatch: scaffold + build Android/Desktop
+│                                wrappers of the built site (evaluation only)
 ├── docs/                     - this PROJECT's own design/process docs
 │   ├── foundational/         - what this is, UI/UX mapping, architecture
 │   ├── implementation/       - how the site is actually built
 │   └── proposal/             - roadmap / not-yet-done
 ├── src/
-│   └── content/              - the ARKlight documentation CONTENT (Markdown,
-│                                alpha-only `# include <markdown.ARKlight>` pages)
-│   └── components/           - shared ARKlight components (nav, cards, theme)
-│   └── assets/               - images/icons referenced by site.py
-│   └── site.py               - the ARKlight entry file (routes + pages)
-│   └── arklight.config.py    - build config (see docs/implementation)
+│   ├── site.py                - the ARKlight entry file (routes: /, /about, /docs,
+│   │                             /docs/foundational)
+│   ├── pages/                 - Python-authored pages (home, about, docs_browse,
+│   │                             docs_foundational)
+│   ├── components/            - shared ARKlight components (nav, footer, theme
+│   │                             toggle, markdown-class reference)
+│   ├── content/docs/foundational/ - Markdown-authored doc pages (alpha-only
+│   │                             `# include <markdown.ARKlight>`)
+│   ├── assets/                - images/icons referenced by site.py
+│   ├── tests/test_site.py     - build smoke tests (pytest)
+│   ├── arklight.config.py     - build config (see docs/implementation)
 │   └── README.md
 ```
 
@@ -69,6 +77,10 @@ cd ARKlight-Alpha && pip install -e .
 cd ../src
 ARKLIGHT_ACCEPT_LICENSE=1 arklight build site.py -o ARK --no-open
 ```
+
+## Native wrappers (evaluation only)
+
+[`.github/workflows/native-wrappers.yml`](.github/workflows/native-wrappers.yml) is a manual-dispatch (`workflow_dispatch`, never runs on push) workflow that builds `src/site.py`, then runs `arklight android scaffold` and `arklight desktop scaffold` against the output and uploads a debug APK and a smoke-tested Linux desktop binary as artifacts. `android`/`desktop` are alpha-only subcommands (not on ARKlight's stable `main`), consistent with this whole project's ARKlight-Alpha dependency above. It's modeled directly on [`ARKlight-Ecosystem/Data_Viz_With_ARKlight_Alpha_Compiler`](https://github.com/ARKlight-Ecosystem/Data_Viz_With_ARKlight_Alpha_Compiler)'s own `native-wrappers.yml`, minus its chart-asset generation step (this project has none). It exists to produce something a human can download and look at, not as a merge gate.
 
 ## Badge 
 
