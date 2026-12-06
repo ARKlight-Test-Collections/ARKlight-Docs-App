@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="srcassets/icon.svg" width="150" alt="Icon">
+
 <h1>ARKlight Docs Web App</h1>
 
 ![Version](https://img.shields.io/badge/Version-V1-blue?style=for-the-badge)
