@@ -176,6 +176,31 @@ def register_m3(site):
         {"background": _mix("var(--md-on-surface)", 8), "color": "var(--md-on-surface)", "text-decoration": "none"},
     )
 
+    # ---- plain body text (Stage 2: /about) -----------------------------
+    # Material 3 body-large / body-medium, for pages that are mostly
+    # prose rather than cards/chips/rows -- see docs/implementation/
+    # m3-rollout.md Stage 2.
+    site.style(
+        "md-body",
+        {
+            "margin": "0",
+            "font-size": "16px",
+            "line-height": "24px",
+            "font-weight": "400",
+            "color": "var(--md-on-surface)",
+        },
+    )
+    site.style(
+        "md-body-muted",
+        {
+            "margin": "0",
+            "font-size": "14px",
+            "line-height": "20px",
+            "font-weight": "400",
+            "color": "var(--md-on-surface-variant)",
+        },
+    )
+
     # ---- search bar (pill) ---------------------------------------------
     site.style(
         "md-search",

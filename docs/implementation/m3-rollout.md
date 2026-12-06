@@ -44,13 +44,15 @@ reuse the shape that's still good (the shell), don't drag forward
 what still needs real rework (the content), and don't block the
 first on the second.
 
-## Stage 2 — `/about`
+## Stage 2 — `/about` (shipped)
 
-Re-lay the About copy as a Material 3 body: drop the duplicate
-`Heading("About")` now that the AppBar carries the title, and give
-the two paragraphs `md-content`-native typography instead of the old
-`.muted`/plain-`Text` styling. Lowest-risk page to start with — no
-interactive state, no chip/card grid to redesign.
+Re-laid the About copy as Material 3 body text: dropped the duplicate
+`Heading("About")` now that the AppBar alone carries the title, and
+added `.md-body` (body-large, the primary "what this is" paragraph)
+and `.md-body-muted` (body-medium/muted, the source-attribution line)
+to `components/m3.py`, replacing the old `.muted`/plain-`Text`
+treatment. Lowest-risk page to start with — no interactive state, no
+chip/card grid to redesign — which is why it went first.
 
 ## Stage 3 — `/docs` (browse) and `/docs/foundational`
 
