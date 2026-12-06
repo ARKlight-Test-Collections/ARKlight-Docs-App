@@ -1,6 +1,6 @@
 # include <stdlib.ARKlight>
 
-from components.m3 import PageShell
+from components.m3 import DocCard, PageShell
 
 PAGES = [
     ("What ARKlight Is", "/docs/foundational/what-arklight-is",
@@ -19,32 +19,25 @@ def docs_foundational():
     category live so far there is nothing to tab between yet (see
     docs/proposal/roadmap.md for Implementation/Proposal).
 
-    Stage 1 of the M3 rollout (docs/implementation/m3-rollout.md): on
-    the shared `PageShell` now instead of `NavBar()`/`footer()`; the
-    "Start here" CTA and card grid keep their existing markup until
-    Stage 3."""
-    items = []
-    for title, href, blurb in PAGES:
-        items.append(
-            Container(
-                Heading(title, level=3),
-                Text(blurb, class_name="muted"),
-                Link("Read", href=href),
-                class_name="card",
-            )
-        )
+    Stage 3 of the M3 rollout (docs/implementation/m3-rollout.md): on
+    `DocCard` (components/m3.py) instead of the old plain `.card`
+    markup Stage 1 left in place, `.md-body` instead of `.muted` for
+    the intro line, and `.md-btn` instead of `.cta` for "Start here" --
+    same Material 3 pieces Stage 3 added for `/docs`. The duplicate
+    `Heading("Foundational")` is dropped now that the AppBar carries
+    the title, matching Stage 2's `/about` port."""
+    items = [DocCard(title, blurb, href) for title, href, blurb in PAGES]
 
     return Page(
         PageShell(
             "docs",
             "Foundational",
-            Heading("Foundational"),
             Text(
                 "The core reading for how ARKlight works and why it's built this way.",
-                class_name="muted",
+                class_name="md-body",
             ),
-            Link("Start here", href=PAGES[0][1], class_name="cta"),
-            Container(*items, class_name="card-grid"),
+            Link("Start here", href=PAGES[0][1], class_name="md-btn"),
+            Container(*items, class_name="md-doc-grid"),
         ),
         title="Foundational docs — ARKlight Docs",
         description="The core reading for how ARKlight works and why it's built this way.",

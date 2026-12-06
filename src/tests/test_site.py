@@ -66,8 +66,12 @@ def test_markdown_authored_pages_render_their_content(built):
 
 
 def test_docs_browse_page_has_category_chips(built):
+    # Stage 3 of the M3 rollout (docs/implementation/m3-rollout.md)
+    # re-skinned the chip row/card grid as Material 3 (`.md-chip-row`,
+    # `.md-doc-grid`) in place of the old `.chip-row`/`.card-grid`.
     html = (built / "docs.html").read_text(encoding="utf-8")
-    assert 'class="chip-row"' in html
+    assert 'class="md-chip-row"' in html
+    assert 'class="md-doc-grid"' in html
 
 
 def test_assets_are_copied_into_the_build(built):

@@ -420,6 +420,69 @@ def register_m3(site):
         {"box-shadow": EL2, "text-decoration": "none", "color": "var(--md-on-primary-container)"},
     )
 
+    # ---- filter chips (Stage 3: /docs browse/category pages) -----------------
+    site.style("md-chip-row", {"display": "flex", "flex-wrap": "wrap", "gap": "8px"})
+    site.style(
+        "md-chip",
+        {
+            **_FLEX_CENTER,
+            "height": "32px",
+            "box-sizing": "border-box",
+            "padding": "0 16px",
+            "border-radius": "8px",
+            "border": f"1px solid var(--md-outline-variant)",
+            "background": "transparent",
+            "color": "var(--md-on-surface-variant)",
+            "font-size": "14px",
+            "font-weight": "500",
+            "cursor": "pointer",
+        },
+    )
+    site.style_selector(".md-chip:hover", {"background": _mix("var(--md-on-surface)", 8)})
+
+    # ---- doc cards (Stage 3: /docs browse + /docs/foundational grids) --------
+    # Distinct from `md-card`/`md-card-title` above (Home's narrow,
+    # icon-thumbnail "continue" cards) -- these are full-width, text-only
+    # list cards for a longer grid, so they get their own, slightly
+    # larger type scale rather than reusing Home's 11px card title.
+    site.style(
+        "md-doc-grid",
+        {"display": "grid", "grid-template-columns": "repeat(auto-fill, minmax(240px, 1fr))", "gap": "16px"},
+    )
+    site.style(
+        "md-doc-card",
+        {
+            "position": "relative",
+            "box-sizing": "border-box",
+            "padding": "16px",
+            "border-radius": "12px",
+            "display": "flex",
+            "flex-direction": "column",
+            "gap": "8px",
+            "background": _mix("var(--md-primary)", 5, "var(--md-surface)"),
+            "box-shadow": EL1,
+        },
+    )
+    site.style_selector(".md-doc-card:hover", {"box-shadow": EL2})
+    site.style(
+        "md-doc-card-title",
+        {"margin": "0", "font-size": "16px", "line-height": "22px", "font-weight": "500", "color": "var(--md-on-surface)", "text-decoration": "none"},
+    )
+    site.style(
+        "md-badge",
+        {
+            "align-self": "flex-start",
+            "font-size": "11px",
+            "font-weight": "700",
+            "letter-spacing": "0.5px",
+            "text-transform": "uppercase",
+            "padding": "2px 8px",
+            "border-radius": "999px",
+            "background": "var(--md-secondary-container)",
+            "color": "var(--md-on-secondary-container)",
+        },
+    )
+
     # ---- navigation rail (medium + expanded only) ---------------------------------
     site.style(
         "md-rail",
@@ -567,6 +630,30 @@ def Shelf(title, view_all_href, cards):
 
 def BrowseCard(label, href):
     return Link(label, href=href, class_name="md-browse")
+
+
+def FilterChip(label, value):
+    """Material 3 filter chip for the `/docs` category row. Wires to the
+    same `State("category", ...)`/`Action.set(...)` mechanism the old
+    plain `.chip` Button used -- only the visual treatment changes.
+    No selected/active chip highlight: `settings.py`'s docstring
+    documents `bind_class=Bind.when(...)` crashing on this installed
+    ARKlight-Alpha (0.070.6) for every call shape tried, and that's the
+    building block a "currently selected chip" state would need."""
+    return Button(label, on_click=Action.set("category", value), class_name="md-chip")
+
+
+def DocCard(title, blurb, href, badge=None):
+    """Material 3 doc-listing card for the longer `/docs` and
+    `/docs/foundational` grids -- text-only, no icon thumbnail (unlike
+    Home's `ContinueCard`, which only ever shows two items)."""
+    children = [
+        Link(title, href=href, class_name="md-doc-card-title md-stretch"),
+        Text(blurb, class_name="md-body-muted"),
+    ]
+    if badge:
+        children.append(Text(badge, class_name="md-badge"))
+    return Container(*children, class_name="md-doc-card")
 
 
 def PageShell(active, title, *content):

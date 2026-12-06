@@ -1,6 +1,6 @@
 # include <stdlib.ARKlight>
 
-from components.m3 import PageShell
+from components.m3 import DocCard, FilterChip, PageShell
 
 # One real category exists so far (Foundational, with 3 pages).
 # Implementation/Proposal are the route table's other named categories
@@ -28,33 +28,24 @@ def docs_browse():
     rather than a plain class toggle, because "which cards are
     visible" is a value more than one card needs to read.
 
-    Stage 1 of the M3 rollout (docs/implementation/m3-rollout.md): on
-    the shared `PageShell` now instead of `NavBar()`/`footer()`. The
-    chip row and card grid are NOT yet re-skinned to Material 3 chips/
-    cards -- that's Stage 2, tracked in the rollout doc -- so
-    `test_docs_browse_page_has_category_chips` still looks for the
-    original `.chip-row` class on purpose."""
-    chips = [
-        Button(
-            label,
-            on_click=Action.set("category", value),
-            class_name="chip",
-        )
-        for value, label in CATEGORIES
-    ]
+    Stage 3 of the M3 rollout (docs/implementation/m3-rollout.md): the
+    chip row and card grid are now Material 3 (`FilterChip`/`DocCard`,
+    components/m3.py) instead of the old plain `.chip`/`.card`/`.badge`
+    markup Stage 1 left in place, and the duplicate
+    `Heading("Browse all docs")` is dropped now that the AppBar carries
+    the title -- same reasoning as Stage 2's `/about` port. The
+    `State`/`Show(Predicate...)` reactive filtering itself is
+    unchanged; only the visual treatment of what gets shown/hidden
+    changed. `test_docs_browse_page_has_category_chips` now checks for
+    `.md-chip-row` instead of the old `.chip-row`."""
+    chips = [FilterChip(label, value) for value, label in CATEGORIES]
 
     cards = []
     for category, title, href, blurb in PAGES:
         cards.append(
             Show(
                 Predicate.one_of("category", ["all", category]),
-                Container(
-                    Heading(title, level=3),
-                    Text(blurb, class_name="muted"),
-                    Text(category, class_name="badge badge-foundational"),
-                    Link("Read", href=href),
-                    class_name="card",
-                ),
+                DocCard(title, blurb, href, badge=category),
             )
         )
 
@@ -63,9 +54,8 @@ def docs_browse():
         PageShell(
             "docs",
             "Browse all docs",
-            Heading("Browse all docs"),
-            Container(*chips, class_name="chip-row"),
-            Container(*cards, class_name="card-grid"),
+            Container(*chips, class_name="md-chip-row"),
+            Container(*cards, class_name="md-doc-grid"),
         ),
         title="Browse docs — ARKlight Docs",
         description="Every ARKlight doc page, filterable by category.",
